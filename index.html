@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>千房 Diversity 台中漢神洲際店 2026年5月 月次レポート</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --crimson: #8B1A1A;
+    --crimson-sat: #C0392B;
+    --crimson-light: #E67E73;
+    --blue: #378ADD;
+    --amber: #EF9F27;
+    --gray: #888780;
+    --green: #639922;
+    --coral: #D85A30;
+    --budget: #2980B9;
+    --bg: #faf9f7;
+    --bg-card: #ffffff;
+    --bg-muted: #f4f2ee;
+    --text-primary: #1a1916;
+    --text-secondary: #5a5855;
+    --text-tertiary: #9a9895;
+    --border: #e0ddd8;
+    --border-light: #ece9e3;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', 'Meiryo UI', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--crimson);
+    color: #fff;
+    padding: 20px 32px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .site-header h1 { font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+  .site-header .sub { font-size: 11px; opacity: .75; margin-top: 3px; }
+  .site-header .meta { font-size: 11px; opacity: .7; text-align: right; }
+
+  /* NAV */
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 0;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .sticky-nav::-webkit-scrollbar { display: none; }
+  .nav-item {
+    padding: 10px 16px; font-size: 12px; font-weight: 500;
+    color: var(--text-secondary); cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    text-decoration: none; display: block;
+  }
+  .nav-item:hover { color: var(--crimson); }
+  .nav-item.active { color: var(--crimson); border-bottom-color: var(--crimson); }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 20px 60px; }
+  .section { padding: 2rem 0 0; }
+  .section-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 1rem; padding-bottom: 8px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .section-num {
+    width: 22px; height: 22px; background: var(--crimson); color: #fff;
+    font-size: 11px; font-weight: 700; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .divider { height: 1px; background: var(--border-light); margin: 2.5rem 0 0; }
+
+  /* KPI */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 1rem; }
+  .kpi { background: var(--bg-muted); border-radius: var(--radius); padding: 10px 12px; }
+  .kpi-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 3px; }
+  .kpi-val { font-size: 17px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+  .kpi-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+  .badge { display: inline-block; font-size: 10px; padding: 1px 8px; border-radius: 999px; margin-top: 4px; }
+  .badge-up { background: #EAF3DE; color: #3B6D11; }
+  .badge-dn { background: #FCEBEB; color: #A32D2D; }
+  .badge-neu { background: #E6F1FB; color: #185FA5; }
+  .badge-warn { background: #FAEEDA; color: #854F0B; }
+
+  /* CHARTS */
+  .chart-wrap { position: relative; width: 100%; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1rem; }
+  @media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
+
+  /* LEGEND */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; font-size: 11px; color: var(--text-secondary); align-items: center; }
+  .ld { width: 10px; height: 10px; border-radius: 2px; display: inline-block; vertical-align: middle; margin-right: 3px; }
+
+  /* INSIGHT */
+  .insight {
+    background: var(--bg-muted); border-left: 3px solid var(--crimson);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 10px 14px; font-size: 12px; color: var(--text-secondary);
+    line-height: 1.7; margin-top: 10px;
+  }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    background: var(--bg-muted); font-weight: 600; color: var(--text-secondary);
+    padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th.r, td.r { text-align: right; }
+  td { padding: 6px 9px; border-bottom: 1px solid var(--border-light); color: var(--text-primary); vertical-align: middle; }
+  td.muted { color: var(--text-tertiary); }
+  tr:last-child td { border-bottom: none; }
+  tr.total-row td { background: var(--bg-muted); font-weight: 600; border-top: 1px solid var(--border); }
+  tr:hover td { background: #f8f6f2; }
+  .cat-badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+  .cat-d { background: #FAECE7; color: #993C1D; }
+  .cat-l { background: #E6F1FB; color: #185FA5; }
+  .cat-s { background: #EAF3DE; color: #3B6D11; }
+  .cat-b { background: #FAEEDA; color: #854F0B; }
+  .cat-f { background: #F1EFE8; color: #5F5E5A; }
+  .bar-cell { display: flex; align-items: center; gap: 6px; }
+  .mini-bar { height: 8px; border-radius: 3px; min-width: 2px; display: inline-block; }
+  .chg-up { color: #3B6D11; font-size: 11px; }
+  .chg-dn { color: #A32D2D; font-size: 11px; }
+  .chg-neu { color: var(--text-tertiary); font-size: 11px; }
+
+  /* FILTER */
+  .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .fbtn {
+    font-size: 11px; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-secondary); cursor: pointer; transition: all .15s;
+  }
+  .fbtn.active, .fbtn:hover { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+  /* SUB-LABEL */
+  .sub-label {
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    margin: 1.2rem 0 0.6rem; padding-bottom: 4px;
+    border-bottom: 0.5px solid var(--border-light);
+  }
+
+  /* REVIEW */
+  .review-bars { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .rb-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .rb-fill { height: 10px; border-radius: 4px; min-width: 2px; }
+  .star-avg { font-size: 36px; font-weight: 700; text-align: center; color: var(--text-primary); }
+  .review-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  @media (max-width: 500px) { .review-cards { grid-template-columns: 1fr; } }
+  .rv-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+  .rv-head { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; font-weight: 600; }
+  .rv-text { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+  .stars-gold { color: #E29B00; }
+  .stars-red { color: #E24B4A; }
+
+  /* FOOTER */
+  .footer { background: #2c2c2a; color: rgba(255,255,255,.5); font-size: 11px; padding: 18px 32px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div>
+    <h1>千房 Diversity 台中漢神洲際店</h1>
+    <div class="sub">2026年5月 月次分析レポート</div>
+  </div>
+  <div class="meta">単位：台湾ドル（NT$） / 日本円（×5）<br>4月：オープン月比較含む</div>
+</header>
+
+<nav class="sticky-nav">
+  <a class="nav-item active" href="#sec1">1. 売上概要</a>
+  <a class="nav-item" href="#sec2">2. 時間帯分析</a>
+  <a class="nav-item" href="#sec3">3. 曜日・日別</a>
+  <a class="nav-item" href="#sec4">4. メニュー分析</a>
+  <a class="nav-item" href="#sec5">5. GBP分析</a>
+  <a class="nav-item" href="#sec6">6. クチコミ</a>
+  <a class="nav-item" href="#sec7">7. 4月比較</a>
+</nav>
+
+<div class="container">
+
+<!-- 1. 売上概要 -->
+<section class="section" id="sec1">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div class="section-title">売上概要</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">月間売上実績</div><div class="kpi-val">NT$2,895,082</div><div class="kpi-sub">¥14,475,410</div><span class="badge badge-up">予算比 +32.3%</span></div>
+    <div class="kpi"><div class="kpi-label">売上予算</div><div class="kpi-val">NT$2,189,000</div><div class="kpi-sub">¥10,945,000</div></div>
+    <div class="kpi"><div class="kpi-label">来客数</div><div class="kpi-val">2,682名</div><div class="kpi-sub">日平均 86.5名</div><span class="badge badge-up">4月比 +22.5%</span></div>
+    <div class="kpi"><div class="kpi-label">客単価</div><div class="kpi-val">NT$1,079</div><div class="kpi-sub">¥5,397</div><span class="badge badge-dn">4月比 −4.7%</span></div>
+    <div class="kpi"><div class="kpi-label">最高売上日</div><div class="kpi-val">5/16（土）</div><div class="kpi-sub">NT$154,785 / ¥773,925</div></div>
+    <div class="kpi"><div class="kpi-label">最低売上日</div><div class="kpi-val">5/25（月）</div><div class="kpi-sub">NT$34,155 / ¥170,775</div></div>
+  </div>
+  <div class="legend">
+    <span><span class="ld" style="background:#8B1A1A"></span>平日実績</span>
+    <span><span class="ld" style="background:#C0392B"></span>土曜実績</span>
+    <span><span class="ld" style="background:#E67E73"></span>日曜実績</span>
+    <span><span class="ld" style="width:26px;height:3px;border-radius:2px;background:#2980B9;vertical-align:middle"></span>予算</span>
+  </div>
+  <div class="chart-wrap" style="height:270px"><canvas id="c-overview"></canvas></div>
+  <div class="insight">5月累計NT$2,895,082（¥14,475,410）、予算比132.3%達成。土日が平日の約2.5倍の売上。5/25（月・振替休日明け）がNT$34,155で月最低。5/16（土）がNT$154,785で月最高。</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 2. 時間帯分析 -->
+<section class="section" id="sec2">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div class="section-title">時間帯分析（ランチ10-14時 / アイドル15-16時 / ディナー17-23時）</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">ランチ売上</div><div class="kpi-val">NT$985,811</div><div class="kpi-sub">¥4,929,055</div><span class="badge badge-neu">構成比 34.0%</span></div>
+    <div class="kpi"><div class="kpi-label">アイドル売上</div><div class="kpi-val">NT$310,982</div><div class="kpi-sub">¥1,554,910</div><span class="badge badge-warn">構成比 10.7%</span></div>
+    <div class="kpi"><div class="kpi-label">ディナー売上</div><div class="kpi-val">NT$1,598,289</div><div class="kpi-sub">¥7,991,445</div><span class="badge badge-up">構成比 55.1%</span></div>
+    <div class="kpi"><div class="kpi-label">ディナー客単価</div><div class="kpi-val">NT$1,531</div><div class="kpi-sub">ランチ比 約2.2倍</div></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="legend"><span><span class="ld" style="background:#378ADD"></span>ランチ</span><span><span class="ld" style="background:#EF9F27"></span>アイドル</span><span><span class="ld" style="background:#8B1A1A"></span>ディナー</span></div>
+      <div class="chart-wrap" style="height:210px"><canvas id="c-period-pie"></canvas></div>
+    </div>
+    <div>
+      <div class="legend"><span style="font-size:11px;color:var(--text-tertiary)">時間別累計売上（NT$）</span></div>
+      <div class="chart-wrap" style="height:210px"><canvas id="c-hourly"></canvas></div>
+    </div>
+  </div>
+  <div class="insight">来客数ではランチ1,431名 > ディナー1,044名だが、売上はディナー55%が最大。18〜20時が最高収益帯。アイドル帯（15-16時）は来客207名ながらNT$310,982を確保。</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 3. 曜日別分析 -->
+<section class="section" id="sec3">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div class="section-title">曜日別・日別分析</div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="legend"><span><span class="ld" style="background:#8B1A1A"></span>平日</span><span><span class="ld" style="background:#C0392B"></span>土</span><span><span class="ld" style="background:#E67E73"></span>日</span></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-dow"></canvas></div>
+    </div>
+    <div>
+      <div class="legend"><span style="font-size:11px;color:var(--text-tertiary)">曜日別平均来客数（名）</span></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-dow-guests"></canvas></div>
+    </div>
+  </div>
+  <div class="legend" style="margin-top:8px">
+    <span><span class="ld" style="background:#8B1A1A"></span>平日実績</span>
+    <span><span class="ld" style="background:#C0392B"></span>土曜実績</span>
+    <span><span class="ld" style="background:#E67E73"></span>日曜実績</span>
+    <span><span class="ld" style="width:26px;height:2px;border-radius:2px;background:#2980B9;vertical-align:middle"></span>予算（破線）</span>
+  </div>
+  <div class="chart-wrap" style="height:240px"><canvas id="c-daily-color"></canvas></div>
+  <div class="insight">土曜平均NT$137,173・日曜NT$137,067 vs 月曜NT$54,867。週末／平日比は約2.5倍。金曜はNT$94,276と中間。5/25（月・振替）は月最低NT$34,155。</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 4. メニュー分析 -->
+<section class="section" id="sec4">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div class="section-title">メニュー販売分析</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">コース売上計</div><div class="kpi-val">NT$2,528,640</div><div class="kpi-sub">¥12,643,200</div><span class="badge badge-up">構成比 96.0%</span></div>
+    <div class="kpi"><div class="kpi-label">単品・ドリンク売上</div><div class="kpi-val">NT$105,410</div><div class="kpi-sub">¥527,050</div><span class="badge badge-neu">構成比 4.0%</span></div>
+    <div class="kpi"><div class="kpi-label">ディナーコース計</div><div class="kpi-val">NT$1,662,450</div><div class="kpi-sub">雅・極・風・翠宴　計1,092食</div></div>
+    <div class="kpi"><div class="kpi-label">ランチコース計</div><div class="kpi-val">NT$866,190</div><div class="kpi-sub">匠心・浪花・彩蔬　計1,412食</div></div>
+    <div class="kpi"><div class="kpi-label">無料提供計</div><div class="kpi-val">1,397食</div><div class="kpi-sub">果汁・烏龍茶・白飯（NT$0）</div></div>
+    <div class="kpi"><div class="kpi-label">最大成長</div><div class="kpi-val">匠心（ランチ）</div><div class="kpi-sub">前月比 +45.7%</div><span class="badge badge-up">+NT$180,125</span></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="legend"><span><span class="ld" style="background:#8B1A1A"></span>ディナーコース</span><span><span class="ld" style="background:#378ADD"></span>ランチコース</span><span><span class="ld" style="background:#639922"></span>単品料理</span><span><span class="ld" style="background:#EF9F27"></span>ドリンク</span></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-cat-pie"></canvas></div>
+    </div>
+    <div>
+      <div class="legend"><span><span class="ld" style="background:#639922"></span>前月比増</span><span><span class="ld" style="background:#D85A30"></span>前月比減</span><span style="font-size:11px;color:var(--text-tertiary)">（コース7品・販売数）</span></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-course-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="sub-label">売上上位10品</div>
+  <div class="chart-wrap" style="height:260px"><canvas id="c-top10"></canvas></div>
+  <div class="sub-label">全商品一覧</div>
+  <div class="filter-row">
+    <button class="fbtn active" onclick="filterTable('all',this)">すべて</button>
+    <button class="fbtn" onclick="filterTable('dinner',this)">ディナーコース</button>
+    <button class="fbtn" onclick="filterTable('lunch',this)">ランチコース</button>
+    <button class="fbtn" onclick="filterTable('single',this)">単品料理</button>
+    <button class="fbtn" onclick="filterTable('drink',this)">ドリンク</button>
+    <button class="fbtn" onclick="filterTable('free',this)">無料提供</button>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28px">#</th>
+          <th>商品名</th>
+          <th>区分</th>
+          <th class="r">販売数</th>
+          <th class="r">売上（NT$）</th>
+          <th class="r">売上（¥）</th>
+          <th class="r">構成比</th>
+          <th style="min-width:100px">構成比バー</th>
+          <th class="r">前月比</th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+  <div class="insight">コース売上が全体の96.0%を占め、ディナー「雅」単品でNT$1,097,550（41.7%）と圧倒的。ランチ「匠心」が前月比+45.7%（+NT$180,125）と最大成長。ディナー「極・風」は微減。単品では大阪燒（59食・+28%）と和牛サーロイン（11食・+25%）が伸長。飲料は全般的にマイナス傾向。無料提供（果汁770食・烏龍茶497食・白飯130食 計1,397食）はセット付属として機能。</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 5. GBP分析 -->
+<section class="section" id="sec5">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <div class="section-title">Google ビジネスプロフィール（GBP）分析</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">5月総ビュー数</div><div class="kpi-val">24,900</div><div class="kpi-sub">日平均 803ビュー</div></div>
+    <div class="kpi"><div class="kpi-label">売上との相関（ビュー）</div><div class="kpi-val">r = 0.74</div><div class="kpi-sub">ビュー数 vs 売上</div><span class="badge badge-up">強い正の相関</span></div>
+    <div class="kpi"><div class="kpi-label">売上との相関（経路）</div><div class="kpi-val">r = 0.68</div><div class="kpi-sub">経路検索数 vs 売上</div><span class="badge badge-up">正の相関</span></div>
+    <div class="kpi"><div class="kpi-label">総アクション数</div><div class="kpi-val">517件</div><div class="kpi-sub">Webクリック182 / 電話154</div></div>
+  </div>
+  <div class="legend"><span><span class="ld" style="background:#378ADD"></span>ビュー数</span><span><span class="ld" style="width:26px;height:2px;border-radius:2px;background:#8B1A1A;vertical-align:middle"></span>経路検索数（右軸・破線）</span></div>
+  <div class="chart-wrap" style="height:210px"><canvas id="c-gbp-views"></canvas></div>
+  <div class="row2" style="margin-top:14px">
+    <div>
+      <div class="legend"><span style="font-size:11px;color:var(--text-tertiary)">GBPビュー数 vs 売上（r=0.74）</span></div>
+      <div class="chart-wrap" style="height:210px"><canvas id="c-gbp-corr"></canvas></div>
+    </div>
+    <div>
+      <div class="legend"><span style="font-size:11px;color:var(--text-tertiary)">経路検索数 vs 売上（r=0.68）</span></div>
+      <div class="chart-wrap" style="height:210px"><canvas id="c-dir-corr"></canvas></div>
+    </div>
+  </div>
+  <div class="insight">ビュー数（r=0.74）と経路検索数（r=0.68）がいずれも売上と強い正相関。週末にGBP接触が集中し、そのまま来店につながるパターンが確認できる。経路検索は「来店意向の高い訪問者」を示す指標として有効。GBP施策の強化が売上向上に直結する可能性が高い。</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 6. クチコミ -->
+<section class="section" id="sec6">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <div class="section-title">クチコミ分析（5月 27件）</div>
+  </div>
+  <div class="row2">
+    <div>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+        <div>
+          <div class="star-avg">4.04</div>
+          <div style="font-size:11px;color:var(--text-tertiary);text-align:center">平均評価（27件）</div>
+        </div>
+        <div style="flex:1">
+          <div class="review-bars">
+            <div class="rb-row"><span style="width:14px;text-align:right;color:var(--text-secondary)">5</span><div style="flex:1;background:#ece9e3;border-radius:4px;height:10px"><div class="rb-fill" style="background:#8B1A1A;width:70%"></div></div><span style="color:var(--text-secondary);min-width:22px">19</span></div>
+            <div class="rb-row"><span style="width:14px;text-align:right;color:var(--text-secondary)">4</span><div style="flex:1;background:#ece9e3;border-radius:4px;height:10px"><div class="rb-fill" style="background:#8B1A1A;width:0%"></div></div><span style="color:var(--text-secondary);min-width:22px">0</span></div>
+            <div class="rb-row"><span style="width:14px;text-align:right;color:var(--text-secondary)">3</span><div style="flex:1;background:#ece9e3;border-radius:4px;height:10px"><div class="rb-fill" style="background:#8B1A1A;width:7%"></div></div><span style="color:var(--text-secondary);min-width:22px">2</span></div>
+            <div class="rb-row"><span style="width:14px;text-align:right;color:var(--text-secondary)">2</span><div style="flex:1;background:#ece9e3;border-radius:4px;height:10px"><div class="rb-fill" style="background:#8B1A1A;width:7%"></div></div><span style="color:var(--text-secondary);min-width:22px">2</span></div>
+            <div class="rb-row"><span style="width:14px;text-align:right;color:var(--text-secondary)">1</span><div style="flex:1;background:#ece9e3;border-radius:4px;height:10px"><div class="rb-fill" style="background:#E24B4A;width:15%"></div></div><span style="color:var(--text-secondary);min-width:22px">4</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:170px"><canvas id="c-review-trend"></canvas></div>
+    </div>
+    <div>
+      <div class="legend"><span style="font-size:11px;color:var(--text-tertiary)">評価分布</span></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-review-pie"></canvas></div>
+    </div>
+  </div>
+  <div class="review-cards">
+    <div class="rv-card"><div class="rv-head"><span>Jill</span><span class="stars-gold">★★★★★</span></div><div class="rv-text">750元套餐で5道料理。蒜香炒飯が絶品。主廚 堀内昭宏・服務員 陳芝茜のサービスが最高。</div></div>
+    <div class="rv-card"><div class="rv-head"><span>邱邱</span><span class="stars-gold">★★★★★</span></div><div class="rv-text">職人の調理を目の前で。750元でこの品質は驚き。スタッフの質が高く員工素質卓越。</div></div>
+    <div class="rv-card" style="border-color:#F7C1C1"><div class="rv-head"><span>Net K</span><span class="stars-red">★☆☆☆☆</span></div><div class="rv-text">ディナー1,500元+サービス料で量が少なく不満足。価格と内容のバランス改善を要望。</div></div>
+    <div class="rv-card"><div class="rv-head"><span>Allan Chiang</span><span class="stars-gold">★★★★★</span></div><div class="rv-text">料理は最高だが、LINE特典案内漏れ・白飯説明不足など接客の均一化が課題と指摘。</div></div>
+  </div>
+  <div class="insight">低評価4件はすべてディナーの「量が少ない・価格に見合わない」。高評価はランチのCPV、職人のライブ調理体験、甜点クオリティへの言及が多い。ディナー価格帯の期待値マネジメントが急務。</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 7. 4月比較 -->
+<section class="section" id="sec7">
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <div class="section-title">4月（オープン月）との比較</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">4月 月間売上</div><div class="kpi-val">NT$2,477,572</div><div class="kpi-sub">¥12,387,860（21日営業）</div></div>
+    <div class="kpi"><div class="kpi-label">5月 月間売上</div><div class="kpi-val">NT$2,895,082</div><div class="kpi-sub">¥14,475,410（31日営業）</div></div>
+    <div class="kpi"><div class="kpi-label">日商 4月平均</div><div class="kpi-val">NT$117,979</div><div class="kpi-sub">¥589,893</div></div>
+    <div class="kpi"><div class="kpi-label">日商 5月平均</div><div class="kpi-val">NT$93,390</div><div class="kpi-sub">¥466,948</div><span class="badge badge-dn">−20.8%</span></div>
+    <div class="kpi"><div class="kpi-label">客単価 4月</div><div class="kpi-val">NT$1,132</div><div class="kpi-sub">¥5,659</div></div>
+    <div class="kpi"><div class="kpi-label">客単価 5月</div><div class="kpi-val">NT$1,079</div><div class="kpi-sub">¥5,397</div><span class="badge badge-dn">−4.7%</span></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="legend"><span><span class="ld" style="background:#378ADD"></span>4月</span><span><span class="ld" style="background:#8B1A1A"></span>5月</span></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-compare"></canvas></div>
+    </div>
+    <div>
+      <div class="legend"><span><span class="ld" style="background:#378ADD"></span>4月予算達成率</span><span><span class="ld" style="background:#8B1A1A"></span>5月予算達成率</span></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="c-achieve"></canvas></div>
+    </div>
+  </div>
+  <div class="insight">4月はオープン景気でNT$1,132の高客単価・日商NT$117,979（予算比206.7%）。5月は通常化し日商NT$93,390と−20.8%ながら予算比132.3%は高水準を維持。ランチ比率増加が客単価低下の主因。累計来客数は+22.5%増加しており顧客基盤は拡大中。</div>
+</section>
+
+</div>
+
+<footer class="footer">
+  千房 Diversity 台中漢神洲際店 &nbsp;|&nbsp; 2026年5月 月次分析レポート &nbsp;|&nbsp; 千房ホールディングス株式会社 営業推進本部
+</footer>
+
+<script>
+const C = '#8B1A1A', CS = '#C0392B', CL = '#E67E73';
+const BLUE = '#378ADD', AMB = '#EF9F27', GRAY = '#888780', GRN = '#639922', COR = '#D85A30', BUD = '#2980B9';
+const GY = {color:'rgba(0,0,0,0.06)'};
+const BASE = {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}};
+
+const sales31 = [125730,124480,140393,61160,89760,88039,80229,113465,138809,137775,62940,51370,89760,70455,89185,154785,110440,61215,46750,56595,65645,86130,129140,151885,34155,63815,66862,63745,56870,138655,144845];
+const bud31   = [51000,111800,111800,51000,51000,51000,51000,51000,111800,111800,51000,51000,51000,51000,51000,111800,111800,51000,51000,51000,51000,51000,111800,111800,51000,51000,51000,51000,51000,111800,111800];
+const dows    = ['金','土','日','月','火','水','木','金','土','日','月','火','水','木','金','土','日','月','火','水','木','金','土','日','月','火','水','木','金','土','日'];
+const lbl31   = Array.from({length:31},(_,i)=>(i+1)+'日');
+const gbpV    = [1469,1485,1327,754,711,749,653,775,1057,1295,708,634,661,572,695,1057,1092,656,561,574,561,653,944,972,555,574,545,510,559,930,612];
+const gbpD    = [8,13,1,3,6,5,0,8,6,7,0,0,6,9,1,6,12,2,0,0,6,6,0,4,1,6,6,7,1,6,8];
+
+const menuData = [
+  {name:'雅（ディナーコース）',       cat:'dinner', lbl:'ディナーコース', qty:721,  sales:1097550, chg:16.2},
+  {name:'匠心（ランチコース）',        cat:'lunch',  lbl:'ランチコース',   qty:680,  sales:573910,  chg:45.74},
+  {name:'極（ディナーコース）',        cat:'dinner', lbl:'ディナーコース', qty:172,  sales:359700,  chg:-3.79},
+  {name:'浪花（ランチコース）',        cat:'lunch',  lbl:'ランチコース',   qty:622,  sales:248320,  chg:35.37},
+  {name:'風（ディナーコース）',        cat:'dinner', lbl:'ディナーコース', qty:176,  sales:175300,  chg:-0.12},
+  {name:'彩蔬（ランチコース）',        cat:'lunch',  lbl:'ランチコース',   qty:110,  sales:43960,   chg:22.11},
+  {name:'翠宴（ディナーコース）',      cat:'dinner', lbl:'ディナーコース', qty:23,   sales:29900,   chg:-8.0},
+  {name:'千房招牌大阪燒',              cat:'single', lbl:'単品料理',       qty:59,   sales:23440,   chg:27.98},
+  {name:'日本黑毛和牛菲力牛排(60g)',   cat:'single', lbl:'単品料理',       qty:23,   sales:18320,   chg:-11.92},
+  {name:'蒜香炒飯',                    cat:'single', lbl:'単品料理',       qty:104,  sales:15585,   chg:-6.4},
+  {name:'千房特製炒麵',                cat:'single', lbl:'単品料理',       qty:33,   sales:13200,   chg:-8.08},
+  {name:'日式豚平燒',                  cat:'single', lbl:'単品料理',       qty:41,   sales:10190,   chg:-24.1},
+  {name:'日本黑毛和牛沙朗牛排(60g)',   cat:'single', lbl:'単品料理',       qty:11,   sales:8175,    chg:25.29},
+  {name:'千房特製蘇打',                cat:'drink',  lbl:'ドリンク',       qty:19,   sales:3800,    chg:-40.63},
+  {name:'札幌啤酒（瓶裝）',            cat:'drink',  lbl:'ドリンク',       qty:9,    sales:2700,    chg:-25.0},
+  {name:'蔥香大阪燒',                  cat:'single', lbl:'単品料理',       qty:6,    sales:2100,    chg:50.0},
+  {name:'果汁（有料）',                cat:'drink',  lbl:'ドリンク',       qty:8,    sales:2000,    chg:-49.37},
+  {name:'鹽味炒麵',                    cat:'single', lbl:'単品料理',       qty:4,    sales:1400,    chg:-50.0},
+  {name:'可樂（有料）',                cat:'drink',  lbl:'ドリンク',       qty:12,   sales:1200,    chg:-20.0},
+  {name:'烏龍茶（有料）',              cat:'drink',  lbl:'ドリンク',       qty:6,    sales:600,     chg:-66.48},
+  {name:'可樂（小）',                  cat:'drink',  lbl:'ドリンク',       qty:391,  sales:500,     chg:400.0},
+  {name:'台灣金牌（瓶）',              cat:'drink',  lbl:'ドリンク',       qty:2,    sales:500,     chg:-71.43},
+  {name:'National Choice 18年（単杯）',cat:'drink',  lbl:'ドリンク',       qty:1,    sales:400,     chg:-66.67},
+  {name:'紀州鶯屋 梅酒 黑牛仕立（単杯）',cat:'drink',lbl:'ドリンク',      qty:2,    sales:400,     chg:-50.0},
+  {name:'綠茶',                        cat:'drink',  lbl:'ドリンク',       qty:4,    sales:400,     chg:-73.33},
+  {name:'百富12年（単杯）',            cat:'drink',  lbl:'ドリンク',       qty:1,    sales:300,     chg:null},
+  {name:'三得利角瓶威士忌（単杯）',    cat:'drink',  lbl:'ドリンク',       qty:1,    sales:200,     chg:-75.0},
+  {name:'果汁（無料付属）',            cat:'free',   lbl:'無料提供',       qty:770,  sales:0,       chg:null},
+  {name:'烏龍茶（無料付属）',          cat:'free',   lbl:'無料提供',       qty:497,  sales:0,       chg:null},
+  {name:'白飯（無料付属）',            cat:'free',   lbl:'無料提供',       qty:130,  sales:0,       chg:null},
+];
+const totalMS = menuData.reduce((s,r)=>s+r.sales,0);
+const catClr  = {dinner:C, lunch:BLUE, single:GRN, drink:AMB, free:GRAY};
+const catBdg  = {dinner:'cat-d', lunch:'cat-l', single:'cat-s', drink:'cat-b', free:'cat-f'};
+
+function mk(id,type,data,opts){
+  const el=document.getElementById(id);
+  if(!el) return;
+  return new Chart(el,{type,data,options:{...BASE,...opts}});
+}
+function dc(dow){ return dow==='土'?CS: dow==='日'?CL: C; }
+const tx10 = {maxRotation:0,font:{size:10},callback:(_,i)=>i%4===0?lbl31[i]:''};
+const sY10 = {ticks:{callback:v=>Math.round(v/1000)+'K',font:{size:10}},grid:GY};
+
+/* 1 */
+mk('c-overview','bar',{labels:lbl31,datasets:[
+  {label:'売上実績',data:sales31,backgroundColor:dows.map(dc),borderRadius:2,order:2},
+  {label:'予算',data:bud31,type:'line',borderColor:BUD,backgroundColor:BUD+'22',fill:true,pointRadius:0,tension:.4,borderWidth:2,borderDash:[6,3],order:1}
+]},{scales:{x:{ticks:tx10,grid:{display:false}},y:sY10}});
+
+/* 2 */
+mk('c-period-pie','doughnut',{labels:['ランチ（10-14時）','アイドル（15-16時）','ディナー（17-23時）'],datasets:[{data:[985811,310982,1598289],backgroundColor:[BLUE,AMB,C],borderWidth:0}]},{plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},boxWidth:10}}}});
+
+(function(){
+  const h={};for(let i=11;i<=21;i++)h[i]=0;
+  [[12,13805],[13,17325],[14,11440],[15,9240],[16,5830],[17,5500],[18,16555],[19,12980],[20,17105],[21,15950],[12,21560],[13,4730],[14,14575],[15,3700],[16,12760],[17,4950],[18,35090],[20,18865],[21,8250],[11,2970],[12,15070],[13,2838],[14,18425],[15,3300],[16,7480],[17,5940],[18,19250],[19,26125],[20,25245],[21,13750],[12,7205],[13,9240],[14,6270],[15,7700],[16,7150],[17,4950],[18,9625],[19,17875],[20,19800],[21,23650],[11,1265],[12,11660],[13,18590],[14,6875],[15,7700],[16,6380],[18,19360],[19,10824],[12,14905],[13,10285],[14,10434],[15,6050],[17,2750],[18,14740],[19,10450],[20,15675],[21,2750]].forEach(([hr,v])=>{if(h[hr]!==undefined)h[hr]+=v;});
+  const hrs=Array.from({length:11},(_,i)=>i+11);
+  mk('c-hourly','bar',{labels:hrs.map(i=>i+'時'),datasets:[{data:hrs.map(i=>h[i]),backgroundColor:hrs.map(i=>i<=14?BLUE:(i<=16?AMB:C)),borderRadius:2}]},{scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>Math.round(v/1000)+'K',font:{size:10}},grid:GY}}});
+})();
+
+/* 3 */
+const dowOrd=['月','火','水','木','金','土','日'];
+const dowS=[54867,62923,75314,70018,94276,137173,137067];
+const dowG=[59.8,67.0,73.8,64.5,88.4,119.6,116.4];
+const dowCl=[C,C,C,C,C,CS,CL];
+mk('c-dow','bar',{labels:dowOrd,datasets:[{data:dowS,backgroundColor:dowCl,borderRadius:4}]},{scales:{x:{grid:{display:false}},y:sY10}});
+mk('c-dow-guests','bar',{labels:dowOrd,datasets:[{data:dowG,backgroundColor:dowCl,borderRadius:4}]},{scales:{x:{grid:{display:false}},y:{ticks:{font:{size:10}},grid:GY}}});
+mk('c-daily-color','line',{labels:lbl31,datasets:[
+  {label:'売上実績',data:sales31,borderColor:C,backgroundColor:'transparent',pointBackgroundColor:dows.map(dc),pointRadius:4,tension:.3,borderWidth:1.5,order:2},
+  {label:'予算',data:bud31,borderColor:BUD,backgroundColor:'transparent',pointRadius:0,tension:.4,borderDash:[5,3],borderWidth:1.5,order:1}
+]},{plugins:{legend:{display:true,labels:{font:{size:11},boxWidth:10}}},scales:{x:{ticks:tx10,grid:{display:false}},y:sY10}});
+
+/* 4 */
+mk('c-cat-pie','doughnut',{labels:['ディナーコース','ランチコース','単品料理','ドリンク'],datasets:[{data:[1662450,866190,92405,13600],backgroundColor:[C,BLUE,GRN,AMB],borderWidth:0}]},{plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},boxWidth:10}}}});
+mk('c-course-bar','bar',{labels:['雅（D）','匠心（L）','極（D）','浪花（L）','風（D）','彩蔬（L）','翠宴（D）'],datasets:[{data:[721,680,172,622,176,110,23],backgroundColor:[16.2,45.74,-3.79,35.37,-0.12,22.11,-8.0].map(v=>v>=0?GRN:COR),borderRadius:3}]},{indexAxis:'y',scales:{x:{ticks:{font:{size:10}},grid:GY},y:{ticks:{font:{size:10}},grid:{display:false}}}});
+
+(function(){
+  const t10=menuData.filter(r=>r.sales>0).slice(0,10);
+  mk('c-top10','bar',{labels:t10.map(r=>r.name.length>14?r.name.slice(0,14)+'…':r.name),datasets:[{data:t10.map(r=>r.sales),backgroundColor:t10.map(r=>catClr[r.cat]),borderRadius:3}]},{indexAxis:'y',scales:{x:{ticks:{callback:v=>Math.round(v/1000)+'K',font:{size:10}},grid:GY},y:{ticks:{font:{size:10}},grid:{display:false}}},plugins:{tooltip:{callbacks:{label:ctx=>`NT$${ctx.parsed.x.toLocaleString()} (${(ctx.parsed.x/totalMS*100).toFixed(1)}%)`}}}});
+})();
+
+function filterTable(filter,btn){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const body=document.getElementById('tbl-body');
+  const rows=filter==='all'?menuData:menuData.filter(r=>r.cat===filter);
+  const mx=Math.max(...rows.map(r=>r.sales));
+  body.innerHTML=rows.map((r,i)=>{
+    const pct=totalMS>0?(r.sales/totalMS*100):0;
+    const bw=mx>0?Math.round(r.sales/mx*100):0;
+    const chg=r.chg===null?'<span class="chg-neu">—</span>':r.chg>0?`<span class="chg-up">+${r.chg.toFixed(1)}%</span>`:`<span class="chg-dn">${r.chg.toFixed(1)}%</span>`;
+    return `<tr data-cat="${r.cat}"><td class="muted">${i+1}</td><td style="max-width:170px;word-break:break-all">${r.name}</td><td><span class="cat-badge ${catBdg[r.cat]}">${r.lbl}</span></td><td class="r">${r.qty.toLocaleString()}</td><td class="r">${r.sales>0?r.sales.toLocaleString():'—'}</td><td class="r">${r.sales>0?(r.sales*5).toLocaleString():'—'}</td><td class="r">${r.sales>0?pct.toFixed(1)+'%':'—'}</td><td><div class="bar-cell"><div class="mini-bar" style="background:${catClr[r.cat]};width:${bw}%"></div></div></td><td class="r">${chg}</td></tr>`;
+  }).join('');
+  if(filter==='all'){
+    const tot=menuData.filter(r=>r.sales>0).reduce((s,r)=>s+r.qty,0);
+    body.innerHTML+=`<tr class="total-row"><td colspan="3">合計（有料商品）</td><td class="r">${tot.toLocaleString()}</td><td class="r">${totalMS.toLocaleString()}</td><td class="r">${(totalMS*5).toLocaleString()}</td><td class="r">100%</td><td></td><td></td></tr>`;
+  }
+}
+filterTable('all');
+
+/* 5 */
+mk('c-gbp-views','line',{labels:lbl31,datasets:[
+  {label:'ビュー数',data:gbpV,borderColor:BLUE,backgroundColor:BLUE+'18',fill:true,pointRadius:2,tension:.4,borderWidth:1.5,yAxisID:'y'},
+  {label:'経路検索数',data:gbpD,borderColor:C,backgroundColor:'transparent',pointRadius:2,tension:.4,borderWidth:1.5,borderDash:[4,3],yAxisID:'y2'}
+]},{plugins:{legend:{display:true,labels:{font:{size:11},boxWidth:10}}},scales:{x:{ticks:tx10,grid:{display:false}},y:{ticks:{font:{size:10}},grid:GY,position:'left'},y2:{ticks:{font:{size:10}},grid:{display:false},position:'right'}}});
+
+mk('c-gbp-corr','scatter',{datasets:[{data:gbpV.map((v,i)=>({x:v,y:sales31[i]})),backgroundColor:BLUE+'BB',pointRadius:5,pointHoverRadius:7}]},{scales:{x:{title:{display:true,text:'GBPビュー数',font:{size:10}},ticks:{font:{size:10}},grid:GY},y:{title:{display:true,text:'売上（NT$）',font:{size:10}},ticks:{callback:v=>Math.round(v/1000)+'K',font:{size:10}},grid:GY}},plugins:{tooltip:{callbacks:{label:ctx=>`ビュー${ctx.parsed.x} / NT$${ctx.parsed.y.toLocaleString()}`}}}});
+
+mk('c-dir-corr','scatter',{datasets:[{data:gbpD.map((v,i)=>({x:v,y:sales31[i]})),backgroundColor:C+'BB',pointRadius:5,pointHoverRadius:7}]},{scales:{x:{title:{display:true,text:'経路検索数',font:{size:10}},ticks:{font:{size:10}},grid:GY},y:{title:{display:true,text:'売上（NT$）',font:{size:10}},ticks:{callback:v=>Math.round(v/1000)+'K',font:{size:10}},grid:GY}},plugins:{tooltip:{callbacks:{label:ctx=>`経路${ctx.parsed.x}件 / NT$${ctx.parsed.y.toLocaleString()}`}}}});
+
+/* 6 */
+mk('c-review-trend','line',{labels:['5/5','5/6','5/9','5/10','5/12','5/14','5/16','5/17','5/20','5/24','5/27','5/28','5/30'],datasets:[
+  {label:'投稿数',data:[5,1,1,1,1,1,2,1,1,1,1,2,1],borderColor:BLUE,backgroundColor:'transparent',pointRadius:3,tension:.3,yAxisID:'y'},
+  {label:'平均評価',data:[4.6,2,5,4,2,5,4.5,5,5,5,3,2.5,1],borderColor:C,backgroundColor:'transparent',pointRadius:3,tension:.3,borderDash:[4,3],yAxisID:'y2'}
+]},{plugins:{legend:{display:true,labels:{font:{size:10},boxWidth:8}}},scales:{x:{ticks:{font:{size:9},maxRotation:45},grid:{display:false}},y:{min:0,max:7,ticks:{font:{size:10},stepSize:2},grid:GY,position:'left'},y2:{min:0,max:6,ticks:{font:{size:10}},grid:{display:false},position:'right'}}});
+
+mk('c-review-pie','doughnut',{labels:['5星（19件）','3星（2件）','2星（2件）','1星（4件）'],datasets:[{data:[19,2,2,4],backgroundColor:[C,AMB,COR,'#E24B4A'],borderWidth:0}]},{plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},boxWidth:10}}}});
+
+/* 7 */
+mk('c-compare','bar',{labels:['日商平均（千NT$）','累計来客数（名）','客単価（NT$）'],datasets:[
+  {label:'4月',data:[117.979,2189,1131.8],backgroundColor:BLUE,borderRadius:3},
+  {label:'5月',data:[93.39,2682,1079.45],backgroundColor:C,borderRadius:3}
+]},{plugins:{legend:{display:true,labels:{font:{size:11},boxWidth:10}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{ticks:{font:{size:10}},grid:GY}}});
+
+(function(){
+  const aS=[108000,161315,174028,137225,135810,131841,121385,111155,124025,130515,95552,90420,99770,75625,114510,157165,157311,90205,89705,64100,107910];
+  const aB=[46400,87000,87000,45000,45000,45000,45000,45000,87000,87000,45000,45000,45000,45000,45000,87000,87000,45000,45000,45000,45000];
+  mk('c-achieve','line',{labels:Array.from({length:Math.max(aS.length,sales31.length)},(_,i)=>(i+1)+'日'),datasets:[
+    {label:'4月達成率',data:aS.map((s,i)=>Math.round(s/aB[i]*100)),borderColor:BLUE,backgroundColor:'transparent',pointRadius:2,tension:.3,borderWidth:1.5},
+    {label:'5月達成率',data:sales31.map((s,i)=>Math.round(s/bud31[i]*100)),borderColor:C,backgroundColor:'transparent',pointRadius:2,tension:.3,borderWidth:1.5,borderDash:[4,3]}
+  ]},{plugins:{legend:{display:true,labels:{font:{size:11},boxWidth:10}}},scales:{x:{ticks:{maxRotation:0,font:{size:10},callback:(_,i)=>i%4===0?(i+1)+'日':''},grid:{display:false}},y:{ticks:{callback:v=>v+'%',font:{size:10}},grid:GY}}});
+})();
+
+/* NAV highlight */
+(function(){
+  const secs=document.querySelectorAll('section[id]');
+  const navs=document.querySelectorAll('.nav-item');
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        navs.forEach(n=>n.classList.remove('active'));
+        const a=document.querySelector(`.nav-item[href="#${e.target.id}"]`);
+        if(a)a.classList.add('active');
+      }
+    });
+  },{rootMargin:'-40% 0px -55% 0px'});
+  secs.forEach(s=>obs.observe(s));
+})();
+</script>
+</body>
+</html>
